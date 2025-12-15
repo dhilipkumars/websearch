@@ -1,0 +1,4 @@
+bin/
+websearch
+go.sum
+vendor/
