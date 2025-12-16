@@ -31,7 +31,7 @@ A Model Context Protocol (MCP) server written in Go that provides robust web sea
     ```bash
     echo $(pwd)/bin/websearch
     ```
-    (e.g., `/Users/dhilipkumars/dwork/github.com/dhilipkumars/websearch/bin/websearch`)
+    (e.g., `/path/to/webserver`)
 
 ## Configuration
 
@@ -46,7 +46,7 @@ A Model Context Protocol (MCP) server written in Go that provides robust web sea
     {
       "mcpServers": {
         "websearch": {
-          "command": "/Users/dhilipkumars/dwork/github.com/dhilipkumars/websearch/bin/websearch",
+          "command": "/path/to/webserver",
           "args": []
         }
       }
