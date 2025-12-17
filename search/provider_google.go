@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"time"
 
 	"github.com/PuerkitoBio/goquery"
 )
@@ -22,7 +23,9 @@ func (g *GoogleSearcher) Search(query string) ([]SearchResult, error) {
 	// User-Agent is critical for Google
 	req.Header.Set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36")
 
-	client := &http.Client{}
+	client := &http.Client{
+		Timeout: 10 * time.Second,
+	}
 	resp, err := client.Do(req)
 	if err != nil {
 		return nil, err
@@ -39,6 +42,8 @@ func (g *GoogleSearcher) Search(query string) ([]SearchResult, error) {
 	}
 
 	var results []SearchResult
+	// Selectors for Google results often change, but generic structure is usually consistent
+	// Common container: div.g
 	// Selectors for Google results often change, but generic structure is usually consistent
 	// Common container: div.g
 	doc.Find("div.g").Each(func(i int, s *goquery.Selection) {

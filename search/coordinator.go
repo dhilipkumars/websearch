@@ -1,6 +1,7 @@
 package search
 
 import (
+	"log"
 	"sync"
 )
 
@@ -26,8 +27,17 @@ func SearchAll(query string) []SearchResult {
 				mu.Lock()
 				resultsList = append(resultsList, results)
 				mu.Unlock()
+			} else {
+				// Log failure for debugging
+				// Since we are running as an MCP server, stdout is reserved for JSON-RPC
+				// We must log to stderr or the log file we set up in main.go
+				// main.go sets log output to a file, so log.Printf is safe
+				if err != nil {
+					log.Printf("Provider failed: %v", err)
+				} else {
+					log.Printf("Provider returned 0 results")
+				}
 			}
-			// If error, we just skip that provider (best effort)
 		}(p)
 	}
 

@@ -25,8 +25,10 @@ A Model Context Protocol (MCP) server written in Go that provides robust web sea
     ```bash
     mkdir -p bin
     go build -o bin/websearch
+    go build -o bin/websearch_query ./cmd/websearch_query
+    go build -o bin/websearch_open_link ./cmd/websearch_open_link
     ```
-    This will create a `websearch` executable in `bin/`.
+    This will create `websearch`, `websearch_query`, and `websearch_open_link` in `bin/`.
     **Get the absolute path**:
     ```bash
     echo $(pwd)/bin/websearch
@@ -56,6 +58,22 @@ A Model Context Protocol (MCP) server written in Go that provides robust web sea
 
 5.  Save the file.
 6.  Restart LM Studio or reload the plugins if possible.
+
+## Client Tools
+
+The project also provides standalone CLI tools for easy testing via the `websearch` server:
+
+1.  **Search Query**:
+    ```bash
+    ./bin/websearch_query "top 5 largest countries"
+    ```
+    Output: JSON list of search results.
+
+2.  **Open Link**:
+    ```bash
+    ./bin/websearch_open_link "https://www.example.com"
+    ```
+    Output: JSON extraction of the webpage.
 
 ## Troubleshooting
 
