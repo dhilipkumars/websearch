@@ -48,7 +48,7 @@ A Model Context Protocol (MCP) server written in Go that provides robust web sea
     {
       "mcpServers": {
         "websearch": {
-          "command": "/path/to/webserver",
+          "command": "/path/to/websearch",
           "args": []
         }
       }
