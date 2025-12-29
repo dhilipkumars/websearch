@@ -25,6 +25,7 @@ func main() {
 			fmt.Println("\nTools:")
 			fmt.Println("  1. search_internet(query): Search Google, Bing, Yahoo, DuckDuckGo.")
 			fmt.Println("  2. open_the_link(url): Fetch web page content.")
+			fmt.Println("  3. open_image(url, download): Validate and optionally download images.")
 			fmt.Println("\nJSON-RPC Usage Examples:")
 			fmt.Println("\n  Search:")
 			fmt.Println(`  {
@@ -47,6 +48,19 @@ func main() {
       "name": "open_the_link",
       "arguments": {
         "url": "https://example.com"
+      }
+    }
+  }`)
+			fmt.Println("\n  Open Image:")
+			fmt.Println(`  {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "method": "tools/call",
+    "params": {
+      "name": "open_image",
+      "arguments": {
+        "url": "https://example.com/image.jpg",
+        "download": true
       }
     }
   }`)
@@ -77,8 +91,15 @@ func main() {
 		mcp.WithString("url", mcp.Required(), mcp.Description("The URL to open")),
 	)
 
+	openImageTool := mcp.NewTool("open_image",
+		mcp.WithDescription("Validates and optionally downloads an image from a URL. Supported formats: JPEG, PNG, GIF, WEBP, SVG. Max size: 10MB."),
+		mcp.WithString("url", mcp.Required(), mcp.Description("The URL of the image to process.")),
+		mcp.WithBoolean("download", mcp.Description("If true, downloads the image to a local temporary file. Defaults to false.")),
+	)
+
 	s.AddTool(searchTool, searchHandler)
 	s.AddTool(openLinkTool, openLinkHandler)
+	s.AddTool(openImageTool, openImageHandler)
 
 	// Start the STDIO server
 	if err := server.ServeStdio(s); err != nil {
@@ -135,6 +156,33 @@ func openLinkHandler(ctx context.Context, request mcp.CallToolRequest) (*mcp.Cal
 	}
 
 	jsonData, err := json.MarshalIndent(content, "", "  ")
+	if err != nil {
+		return mcp.NewToolResultError(fmt.Sprintf("JSON marshaling failed: %v", err)), nil
+	}
+
+	return mcp.NewToolResultText(string(jsonData)), nil
+}
+
+func openImageHandler(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+	args, ok := request.Params.Arguments.(map[string]interface{})
+	if !ok {
+		return mcp.NewToolResultError("arguments are not a map"), nil
+	}
+
+	urlStr, ok := args["url"].(string)
+	if !ok {
+		return mcp.NewToolResultError("url argument is required and must be a string"), nil
+	}
+
+	download, _ := args["download"].(bool) // Defaults to false if missing or wrong type
+
+	fetcher := fetch.NewFetcher()
+	resource, err := fetcher.FetchImage(ctx, urlStr, download)
+	if err != nil {
+		return mcp.NewToolResultError(fmt.Sprintf("Fetch failed: %v", err)), nil
+	}
+
+	jsonData, err := json.MarshalIndent(resource, "", "  ")
 	if err != nil {
 		return mcp.NewToolResultError(fmt.Sprintf("JSON marshaling failed: %v", err)), nil
 	}

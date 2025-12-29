@@ -2,3 +2,7 @@ bin/
 websearch
 go.sum
 vendor/
+*.test
+*.out
+.env
+.DS_Store

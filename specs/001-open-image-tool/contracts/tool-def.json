@@ -1,0 +1,29 @@
+{
+  "name": "open_image",
+  "description": "Validates and optionally downloads an image from a URL. Supported formats: JPEG, PNG, GIF, WEBP, SVG. Max size: 10MB.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "The URL of the image to process."
+      },
+      "download": {
+        "type": "boolean",
+        "description": "If true, downloads the image to a local temporary file. Defaults to false.",
+        "default": false
+      }
+    },
+    "required": ["url"]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "url": { "type": "string" },
+      "local_path": { "type": "string", "description": "Absolute path to the saved file. Empty if not downloaded." },
+      "content_type": { "type": "string" },
+      "size": { "type": "integer", "description": "Size in bytes" }
+    },
+    "required": ["url", "content_type", "size"]
+  }
+}
