@@ -205,3 +205,42 @@ func (c *MCPClient) CallTool(name string, args map[string]string) (string, error
 	}
 	return "", nil
 }
+
+// CallToolWithArgs invokes a tool with typed arguments
+func (c *MCPClient) CallToolWithArgs(name string, args map[string]interface{}) (string, error) {
+	id := c.id
+	c.id++
+
+	req := jsonRPCRequest{
+		JSONRPC: "2.0",
+		ID:      &id,
+		Method:  "tools/call",
+		Params: map[string]interface{}{
+			"name":      name,
+			"arguments": args,
+		},
+	}
+
+	if err := c.sendRequest(req); err != nil {
+		return "", err
+	}
+
+	resp, err := c.waitForResponse(id)
+	if err != nil {
+		return "", err
+	}
+
+	if resp.Error != nil {
+		return "", fmt.Errorf("tool error: %v", resp.Error)
+	}
+
+	var res CallToolResult
+	if err := json.Unmarshal(resp.Result, &res); err != nil {
+		return "", fmt.Errorf("parse error: %v", err)
+	}
+
+	if len(res.Content) > 0 {
+		return res.Content[0].Text, nil
+	}
+	return "", nil
+}
